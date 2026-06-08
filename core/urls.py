@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework_simplejwt.views import TokenRefreshView
 from accounts.serializers import CustomTokenObtainPairView
+from accounts.views import UserProfileMeView, ChangePasswordView
 
 urlpatterns = [
     path("admin/",                    admin.site.urls),

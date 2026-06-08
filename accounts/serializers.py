@@ -13,12 +13,12 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ['email', 'full_name', 'phone', 'role', 'avatar', 'password', 'password2']
 
-    def validate(self, attrs:{__getitem__}):
+    def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
             raise serializers.ValidationError("Пароли не совпадают.")
         return attrs
     
-    def create(self, validated_data :{pop} ):
+    def create(self, validated_data):
         validated_data.pop('password2')
         return User.objects.create_user(**validated_data)
     
@@ -39,3 +39,28 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['full_name', 'phone', 'bio', 'avatar']
+        extra_kwargs = {
+            'full_name': {'required': False},
+            'phone': {'required': False},
+            'bio': {'required': False},
+            'avatar': {'required': False},
+        }
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(required=True, write_only=True)
+    new_password = serializers.CharField(required=True, write_only=True)
+
+    def validate_old_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("Старый пароль введен неверно.")
+        return value
+
+    def validate_new_password(self, value):
+        return value
