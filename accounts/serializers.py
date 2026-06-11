@@ -64,3 +64,20 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def validate_new_password(self, value):
         return value
+
+class UserDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'full_name', 'phone', 'bio', 'avatar', 'role']
+
+    def validate_role(self, value):
+        request = self.context.get('request')
+        
+        if self.instance and request and request.user:
+            current_user = request.user
+            
+            if not (current_user.is_staff or current_user.is_superuser):
+                if self.instance.role != value:
+                    raise serializers.ValidationError("Студентам (и другим пользователям) запрещено менять свою роль.")
+                    
+        return value

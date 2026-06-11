@@ -54,4 +54,10 @@ class ReadOnlyOrTeacher(BasePermission):
             return False
         if request.method in SAFE_METHODS:
             return True
-        return request.user.role == 'teacher'       
+        return request.user.role == 'teacher' 
+
+class IsSelfOrAdmin(BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.user and (request.user.is_staff or request.user.is_superuser):
+            return True
+        return obj == request.user
